@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "appsec-gates"
+version = "0.1.0"
+description = "Security guards with two-way proofs, and a scanner that finds the bugs they fix"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Vasilis Tsiamouras" }]
+keywords = ["security", "appsec", "sast", "sarif"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+  "Intended Audience :: Developers",
+]
+dependencies = []
+
+[project.optional-dependencies]
+guards = [
+  "argon2-cffi>=23.1",
+  "bcrypt>=4.2",
+  "cryptography>=43",
+  "defusedxml>=0.7",
+  "filetype>=1.2",
+  "google-re2>=1.1",
+  "graphql-core>=3.2",
+  "jinja2>=3.1",
+  "ldap3>=2.9",
+  "lxml>=5.3",
+  "nh3>=0.2",
+  "pyotp>=2.9",
+  "PyJWT>=2.9",
+  "PyYAML>=6.0",
+  "requests>=2.32",
+]
+
+[project.scripts]
+gates = "appsec_gates.cli:main"
+
+[project.urls]
+Source = "https://github.com/Unskilled0ne/appsec-gates"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/appsec_gates"]
