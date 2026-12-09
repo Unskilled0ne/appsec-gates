@@ -45,7 +45,11 @@ def main():
     check("safe hash accepts a correct short password", m.verify_safe("hunter2", short_hash) is True)
     check("safe hash rejects a wrong short password", m.verify_safe("hunter3", short_hash) is False)
 
-    # 4) Salting means two hashes of the same password differ.
+    # 4) Any length works: the digest is always 44 bytes.
+    long_pw = "correct horse battery staple " * 10
+    check("safe hash accepts a 290-byte password", m.verify_safe(long_pw, m.hash_safe(long_pw)) is True)
+
+    # 5) Salting means two hashes of the same password differ.
     check("two safe hashes of the same password differ (salted)",
           m.hash_safe("hunter2") != m.hash_safe("hunter2"))
 
