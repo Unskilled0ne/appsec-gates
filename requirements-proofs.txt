@@ -11,7 +11,7 @@ lxml==6.2.1
 markupsafe==3.0.4
 mongomock==4.3.0
 nh3==0.3.8
-pyotp==2.12.4
+pyotp==2.12.5
 PyJWT==2.15.1
 PyYAML==6.0.4
 requests==2.34.2
