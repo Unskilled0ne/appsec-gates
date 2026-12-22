@@ -1,15 +1,10 @@
 # appsec-gates
 
-A scanner that finds web and app security bugs in Python code, and 77 small
-guards that fix them. Each guard ships with a proof that runs the real attack
-against the naive version and shows it failing against the safe one.
+Finds security bugs in Python code and shows how to fix them.
 
-- **30 scanner rules**, each tied to the guard that fixes the bug it flags.
-- **77 guards**, each proven both ways in CI: the exploit works on the naive
-  path and is stopped on the safe path.
-- **0 false positives** from the timing-comparison rule across the CPython 3.14
-  standard library (605 files), checked while tuning the rules.
-- **SARIF output** for GitHub code scanning, and a one-line GitHub Action.
+- **30 scanner rules.** Each points to a fix.
+- **77 guards.** Each is a small example of a bug and its fix, tested with a real attack.
+- **SARIF output** and a GitHub Action.
 
 ## Scan a project
 
@@ -27,8 +22,7 @@ app/auth.py:88:8: MEDIUM AG014 secret compared with == instead of compare_digest
 2 finding(s) in 57 file(s): 1 high, 1 medium, 0 low
 ```
 
-`gates show <guard>` prints the guard's source: the unsafe version, the safe
-version, and why. Guards can also be imported directly:
+`gates show <guard>` prints the unsafe version, the safe version and the reason. Guards can also be imported:
 
 ```python
 from appsec_gates.guards import moat
@@ -38,7 +32,7 @@ if not allowed:
     raise PermissionError(reason)
 ```
 
-Options worth knowing:
+Options:
 
 | Flag | Effect |
 |---|---|
@@ -47,10 +41,9 @@ Options worth knowing:
 | `--select AG001,AG013` | report only these rules |
 | `--exclude 'migrations/*'` | skip paths; virtualenvs, `node_modules`, build output and minified files are skipped already |
 
-A finding can be silenced on its line with `# gates: ignore[AG013]`. A bare
-`# gates: ignore` silences every rule on that line.
+To ignore a finding, add `# gates: ignore[AG013]` to the line. `# gates: ignore` ignores every rule on that line.
 
-## In GitHub Actions
+## GitHub Actions
 
 ```yaml
 permissions:
@@ -68,9 +61,9 @@ steps:
       sarif_file: appsec-gates.sarif
 ```
 
-Findings then show up inline on pull requests and in the Security tab.
+Findings appear on pull requests and in the Security tab.
 
-## What the scanner flags
+## Scanner rules
 
 | Rule | Severity | Flags | Guard |
 |---|---|---|---|
@@ -105,18 +98,15 @@ Findings then show up inline on pull requests and in the Security tab.
 | AG029 | medium | file made world-writable | [`cloister`](src/appsec_gates/guards/cloister.py) |
 | AG030 | low | client IP read from X-Forwarded-For | [`relay`](src/appsec_gates/guards/relay.py) |
 
-The rules are AST checks with shallow data flow: a value is followed through
-straight-line assignments inside one function, and "comes from the request"
-means it is read off `request.args`, `.form`, `.json`, `.GET`/`.POST`,
-`.query_params`, `.headers` or `.cookies` in that same expression. That keeps the
-output short enough to read. It also means the scanner misses bugs where
-tainted data crosses function boundaries; use it alongside a full taint
-analyser, not instead of one. AG026 (Trojan Source) runs on every text file;
-the rest are Python only.
+AG026 checks every text file. The other rules check only Python.
 
-## The guards
+### Limits
 
-`gates list` prints these; `gates show <name>` prints one.
+The scanner reads the syntax tree and follows values only within one function. It misses bugs where user input passes between functions, so use it together with a full data flow scanner.
+
+## Guards
+
+`gates list` prints all of them.
 
 **Injection**
 
@@ -240,14 +230,9 @@ the rest are Python only.
 | [`vellum`](src/appsec_gates/guards/vellum.py) | undetected edits to an audit log | [117](https://cwe.mitre.org/data/definitions/117.html) |
 | [`reveal`](src/appsec_gates/guards/reveal.py) | Trojan Source bidi and invisible characters | [1007](https://cwe.mitre.org/data/definitions/1007.html) |
 
-## Proofs
+## Tests
 
-Every guard has a proof in `tests/proofs/`. A proof is not a unit test of the
-happy path: it first shows the attack succeeding against the naive code (the
-traversal escapes, the forged token is accepted, the pickle runs a command),
-then shows the same input refused by the guard. If the attack stops working on
-the naive path, the proof fails, so a proof can't silently pass by testing
-nothing.
+Each guard has a test in `tests/proofs/`. The attack must work on the unsafe version and fail on the safe one.
 
 ```
 pip install -r requirements-proofs.txt -e .
@@ -255,15 +240,8 @@ gates prove            # all 77
 gates prove moat bind  # just these
 ```
 
-The scanner has the same kind of proof in `tests/test_scanner.py`: each rule
-must fire on a vulnerable snippet and stay silent on the fixed one, and the
-scanner must keep finding the deliberately unsafe half of 24 of the guards.
-
-## History
-
-The guards started as 77 separate repositories, one per bug class. They were
-merged here so they can be installed, scanned for and maintained as one tool.
+Each scanner rule is tested on vulnerable and fixed code in `tests/test_scanner.py`.
 
 ## License
 
-MIT
+[MIT](LICENSE)
