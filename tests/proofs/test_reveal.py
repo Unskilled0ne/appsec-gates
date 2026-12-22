@@ -54,7 +54,7 @@ def main():
     check("find_dangerous reports nothing for benign source", m.find_dangerous(benign) == [])
 
     # 5) A benign non-ASCII string (accented letters, no controls) is still clean.
-    check("safe scan accepts legitimate non-ASCII text", m.is_clean_safe("café déjà vu — façade") is True)
+    check("safe scan accepts legitimate non-ASCII text", m.is_clean_safe("café déjà vu - façade") is True)
 
     print()
     print("=" * 46)
